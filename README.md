@@ -28,3 +28,11 @@ rr-eam/
 ├── Dashboard-Image.jpg                        # Maintenance analytics dashboard visual
 ├── EAM.jpg                                    # Enterprise asset management visual
 └── README.md                                  # Project documentation
+
+
+**Author & Contact**
+Creator: Ravi Kumar Rajapudi
+Email: rajapudiravi@gmail.com
+
+**License**
+This project is open for evaluation, internal demonstration, and educational use. Contact the author for commercial licensing or customization inquiries.
