@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RR Enterprise Asset Management | Architected by Ravi Kumar Rajapudi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    /* Custom scrollbar for clean enterprise UI */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .tab-active {
+      background-color: #1e3a8a;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand & Attached RR Logo (Designer.png) -->
+        <div class="flex items-center gap-3">
+          <div class="flex-shrink-0 bg-white p-1 rounded-xl shadow-md border border-blue-400/30">
+            <img src="Designer.png" onerror="this.src='https://placehold.co/80x80/0f172a/38bdf8?text=RR'" alt="RR Enterprise Asset Management Logo" class="w-10 h-10 object-contain rounded-lg" />
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-lg sm:text-xl tracking-tight text-white">RR Enterprise Asset Management</span>
+              <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">v4.2 Enterprise</span>
+            </div>
+            <p class="text-xs text-slate-400 hidden sm:block">Unified Industrial &amp; Digital Asset Lifecycle Platform</p>
+          </div>
+        </div>
+
+        <!-- Creator Attribution Badge & Quick Actions -->
+        <div class="flex items-center gap-3">
+          <button onclick="openCreatorModal()" class="group flex items-center gap-2.5 bg-slate-800/90 hover:bg-slate-800 border border-slate-700 hover:border-blue-500/50 rounded-full pl-1.5 pr-3.5 py-1 transition-all duration-200 shadow-sm" title="View Architect & Creator Profile">
+            <img src="Ravi_99.jpg" onerror="this.src='https://placehold.co/80x80/1e3a8a/ffffff?text=RR'" alt="Ravi Kumar Rajapudi" class="w-8 h-8 rounded-full object-cover object-top ring-2 ring-blue-500 group-hover:ring-sky-400 transition" />
+            <div class="text-left">
+              <div class="text-[10px] uppercase tracking-wider text-sky-400 font-semibold leading-none">Created By</div>
+              <div class="text-xs font-bold text-white leading-tight mt-0.5">Ravi Kumar Rajapudi</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sub-Navigation Bar -->
+  <nav class="bg-white border-b border-slate-200 shadow-sm sticky top-16 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-2.5 gap-3">
+        <!-- View Tabs -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <button id="tab-dashboard" onclick="switchTab('dashboard')" class="tab-active flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            Executive Dashboard
+          </button>
+          <button id="tab-assets" onclick="switchTab('assets')" class="text-slate-600 hover:bg-slate-100 flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            Asset Registry
+            <span id="navAssetCount" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-slate-200 text-slate-800 font-bold">0</span>
+          </button>
+          <button id="tab-workorders" onclick="switchTab('workorders')" class="text-slate-600 hover:bg-slate-100 flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            Work Orders &amp; PM
+            <span id="navWoCount" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800 font-bold">0</span>
+          </button>
+          <button id="tab-guide" onclick="switchTab('guide')" class="text-slate-600 hover:bg-slate-100 flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            User Guide &amp; Architect
+          </button>
+        </div>
+
+        <!-- Global Toolbar Actions -->
+        <div class="flex items-center gap-2">
+          <button onclick="exportAssetsCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Export CSV
+          </button>
+          <button onclick="resetDemoData()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition" title="Restore initial sample dataset">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Reset Demo
+          </button>
+          <button onclick="openAssetModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Add Asset
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Area -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: EXECUTIVE DASHBOARD                                         -->
+    <!-- =================================================================== -->
+    <section id="view-dashboard" class="space-y-6 animate-fade-in">
+      
+      <!-- Hero Banner with EAM.jpg & Sleek Dark Overlay -->
+      <div class="relative rounded-2xl overflow-hidden shadow-xl border border-slate-800 bg-slate-900">
+        <img src="EAM.jpg" onerror="this.src='https://placehold.co/1200x360/0f172a/38bdf8?text=RR+Enterprise+Asset+Management'" alt="Enterprise Asset Management Command Center" class="w-full h-64 sm:h-72 object-cover opacity-45" />
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/80 to-blue-950/60"></div>
+        <div class="absolute inset-0 p-6 sm:p-10 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30 backdrop-blur-sm">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              REAL-TIME ENTERPRISE TELEMETRY ACTIVE
+            </span>
+            <span class="text-xs text-slate-300 font-medium bg-slate-900/70 px-3 py-1 rounded-full border border-slate-700">
+              Architected by <strong class="text-white">Ravi Kumar Rajapudi</strong>
+            </span>
+          </div>
+
+          <div class="max-w-2xl">
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+              Intelligent Asset Reliability &amp; Lifecycle Control
+            </h1>
+            <p class="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed">
+              Monitor critical robotics, high-voltage grid infrastructure, enterprise data centers, and field mobility fleets from a single unified command plane.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-3">
+              <button onclick="switchTab('assets')" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-lg shadow-blue-600/30 transition">
+                Explore Asset Registry
+              </button>
+              <button onclick="openWorkOrderModal()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-sm font-semibold backdrop-blur-sm transition">
+                + Schedule Maintenance WO
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live KPI Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- KPI 1: Total Assets -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Assets</span>
+            <div class="p-2 rounded-xl bg-blue-50 text-blue-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            </div>
+          </div>
+          <div id="kpiTotalAssets" class="mt-3 text-3xl font-extrabold text-slate-900">0</div>
+          <p id="kpiAssetSub" class="mt-1 text-xs text-slate-500 font-medium">Across 4 enterprise sectors</p>
+        </div>
+
+        <!-- KPI 2: Operational Uptime % -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Operational Uptime</span>
+            <div class="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+          </div>
+          <div id="kpiUptime" class="mt-3 text-3xl font-extrabold text-emerald-600">0%</div>
+          <p id="kpiUptimeSub" class="mt-1 text-xs text-slate-500 font-medium">0 operational units</p>
+        </div>
+
+        <!-- KPI 3: Active Work Orders -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Active Work Orders</span>
+            <div class="p-2 rounded-xl bg-amber-50 text-amber-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+          </div>
+          <div id="kpiActiveWOs" class="mt-3 text-3xl font-extrabold text-amber-600">0</div>
+          <p id="kpiCriticalWOs" class="mt-1 text-xs text-slate-500 font-medium">0 critical priority</p>
+        </div>
+
+        <!-- KPI 4: Total Asset Value -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Portfolio Valuation</span>
+            <div class="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+          </div>
+          <div id="kpiTotalValue" class="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900">$0</div>
+          <p class="mt-1 text-xs text-slate-500 font-medium">Capitalized replacement value</p>
+        </div>
+
+        <!-- KPI 5: PM Compliance & Avg Health -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">PM Compliance</span>
+            <div class="p-2 rounded-xl bg-sky-50 text-sky-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+          </div>
+          <div id="kpiPmCompliance" class="mt-3 text-3xl font-extrabold text-sky-600">0%</div>
+          <p id="kpiAvgHealth" class="mt-1 text-xs text-slate-500 font-medium">Avg Fleet Health: 0%</p>
+        </div>
+      </div>
+
+      <!-- Analytics & Visual Sector Breakdown -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Category Allocation & Valuation -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Asset Portfolio by Sector Category</h2>
+              <p class="text-xs text-slate-500">Live distribution of asset count, health index, and capital investment</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">Live Telemetry</span>
+          </div>
+          <div id="categoryBreakdownContainer" class="space-y-4">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Operational Status Breakdown & Visual Snapshot -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Fleet Operational Health</h2>
+            <p class="text-xs text-slate-500 mb-5">Real-time readiness across all registered assets</p>
+            <div id="statusBreakdownContainer" class="space-y-3.5">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <div class="mt-6 pt-5 border-t border-slate-100">
+            <div class="relative rounded-xl overflow-hidden border border-slate-200 group">
+              <img src="Dashboard-Image.jpg" onerror="this.src='https://placehold.co/600x240/1e293b/ffffff?text=RR+Analytics+Console'" alt="RR EAM Analytics Console" class="w-full h-32 object-cover group-hover:scale-105 transition duration-300" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-transparent p-3 flex flex-col justify-end">
+                <p class="text-xs font-bold text-white">Predictive Analytics Engine</p>
+                <p class="text-[11px] text-slate-300">Automated health scoring &amp; PM scheduling</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Sector Showcases using Uploaded Industrial Imagery -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Enterprise Operations &amp; Field Environments</h2>
+            <p class="text-xs text-slate-500">Click any domain card to filter the Asset Registry by sector</p>
+          </div>
+          <button onclick="switchTab('assets')" class="text-xs font-bold text-blue-600 hover:text-blue-800">View Full Inventory &rarr;</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div onclick="filterByCategoryFromDashboard('Manufacturing Robotics')" class="cursor-pointer group rounded-xl overflow-hidden border border-slate-200 hover:border-blue-500 transition shadow-sm">
+            <div class="h-36 overflow-hidden relative">
+              <img src="Ford-Rouge-Electric-Vehicle-Center.jpg" onerror="this.src='https://placehold.co/400x250/1e293b/ffffff?text=Manufacturing+Robotics'" alt="Manufacturing Robotics" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-900/80 text-white backdrop-blur-sm">Plant Floor</span>
+            </div>
+            <div class="p-3.5 bg-slate-50 group-hover:bg-blue-50/50 transition">
+              <h3 class="font-bold text-sm text-slate-900">Manufacturing Robotics</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Assembly arms, CNC cells &amp; EV line automation</p>
+            </div>
+          </div>
+
+          <div onclick="filterByCategoryFromDashboard('Power & Grid Infrastructure')" class="cursor-pointer group rounded-xl overflow-hidden border border-slate-200 hover:border-blue-500 transition shadow-sm">
+            <div class="h-36 overflow-hidden relative">
+              <img src="ult-solution-mobile-banner.jpeg" onerror="this.src='https://placehold.co/400x250/1e293b/ffffff?text=Power+%26+Grid'" alt="Power & Grid Infrastructure" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-900/80 text-white backdrop-blur-sm">High Voltage</span>
+            </div>
+            <div class="p-3.5 bg-slate-50 group-hover:bg-blue-50/50 transition">
+              <h3 class="font-bold text-sm text-slate-900">Power &amp; Grid Infrastructure</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Transmission towers, substations &amp; transformers</p>
+            </div>
+          </div>
+
+          <div onclick="filterByCategoryFromDashboard('IT & Data Center Servers')" class="cursor-pointer group rounded-xl overflow-hidden border border-slate-200 hover:border-blue-500 transition shadow-sm">
+            <div class="h-36 overflow-hidden relative">
+              <img src="MAS_9_2_2.jpg" onerror="this.src='https://placehold.co/400x250/1e293b/ffffff?text=Data+Center+Servers'" alt="IT & Data Center Servers" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-900/80 text-white backdrop-blur-sm">Core Compute</span>
+            </div>
+            <div class="p-3.5 bg-slate-50 group-hover:bg-blue-50/50 transition">
+              <h3 class="font-bold text-sm text-slate-900">IT &amp; Data Center Servers</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Enterprise racks, edge clusters &amp; cooling units</p>
+            </div>
+          </div>
+
+          <div onclick="filterByCategoryFromDashboard('Field Mobility & Fleet')" class="cursor-pointer group rounded-xl overflow-hidden border border-slate-200 hover:border-blue-500 transition shadow-sm">
+            <div class="h-36 overflow-hidden relative">
+              <img src="adobestock_890027189.jpeg" onerror="this.src='https://placehold.co/400x250/1e293b/ffffff?text=Field+Mobility'" alt="Field Mobility & Fleet" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-900/80 text-white backdrop-blur-sm">Field Ops</span>
+            </div>
+            <div class="p-3.5 bg-slate-50 group-hover:bg-blue-50/50 transition">
+              <h3 class="font-bold text-sm text-slate-900">Field Mobility &amp; Fleet</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Substation inspection tablets &amp; utility vehicles</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: ASSET REGISTRY & LIFECYCLE MANAGEMENT                       -->
+    <!-- =================================================================== -->
+    <section id="view-assets" class="hidden space-y-6 animate-fade-in">
+      <!-- Header & Filter Controls -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Enterprise Asset Registry</h2>
+            <p class="text-xs text-slate-500">Manage physical &amp; digital equipment, health telemetry, assigned engineers, and lifecycle status</p>
+          </div>
+          <button onclick="openAssetModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Register New Asset
+          </button>
+        </div>
+
+        <!-- Search & Filters Bar -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2">
+          <div class="md:col-span-5 relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="assetSearchInput" type="text" oninput="renderAssets()" placeholder="Search by Asset ID, Name, Location, or Technician..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-slate-50" />
+          </div>
+          <div class="md:col-span-4">
+            <select id="assetCategoryFilter" onchange="renderAssets()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50 font-medium text-slate-700">
+              <option value="ALL">All Sector Categories</option>
+              <option value="Manufacturing Robotics">Manufacturing Robotics</option>
+              <option value="Power & Grid Infrastructure">Power &amp; Grid Infrastructure</option>
+              <option value="IT & Data Center Servers">IT &amp; Data Center Servers</option>
+              <option value="Field Mobility & Fleet">Field Mobility &amp; Fleet</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <select id="assetStatusFilter" onchange="renderAssets()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50 font-medium text-slate-700">
+              <option value="ALL">All Statuses</option>
+              <option value="Operational">Operational</option>
+              <option value="Maintenance">Maintenance</option>
+              <option value="Critical/Down">Critical/Down</option>
+              <option value="Retired">Retired</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Asset Cards Grid -->
+      <div id="assetsGridContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: WORK ORDERS & PREVENTIVE MAINTENANCE TRACKER                -->
+    <!-- =================================================================== -->
+    <section id="view-workorders" class="hidden space-y-6 animate-fade-in">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">Work Order &amp; Preventive Maintenance Tracker</h2>
+          <p class="text-xs text-slate-500">Completing a work order automatically restores the linked asset to <span class="font-semibold text-emerald-600">Operational</span> status and boosts its health score.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="woStatusFilter" onchange="renderWorkOrders()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">All Work Orders</option>
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+          <button onclick="openWorkOrderModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Create Work Order
+          </button>
+        </div>
+      </div>
+
+      <!-- Work Orders Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-4">WO ID</th>
+                <th class="py-3.5 px-4">Linked Asset</th>
+                <th class="py-3.5 px-4">Maintenance Task</th>
+                <th class="py-3.5 px-4">Priority</th>
+                <th class="py-3.5 px-4">Assigned Tech</th>
+                <th class="py-3.5 px-4">Due Date</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="workOrdersTableBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: USER GUIDE & CREATOR PROFILE                                -->
+    <!-- =================================================================== -->
+    <section id="view-guide" class="hidden space-y-6 animate-fade-in">
+      <!-- Creator Spotlight Card -->
+      <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl border border-slate-800">
+        <div class="flex flex-col md:flex-row items-center gap-6">
+          <img src="Ravi_99.jpg" onerror="this.src='https://placehold.co/200x200/1e3a8a/ffffff?text=Ravi+Kumar+Rajapudi'" alt="Ravi Kumar Rajapudi" class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover object-top ring-4 ring-sky-400/50 shadow-lg flex-shrink-0" />
+          <div class="text-center md:text-left space-y-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold border border-sky-400/30">
+              Principal EAM Architect &amp; Creator
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Ravi Kumar Rajapudi</h2>
+            <p class="text-sm text-slate-300 max-w-2xl leading-relaxed">
+              Designed and engineered <strong>RR Enterprise Asset Management (RR-EAM)</strong> to bridge industrial reliability engineering with modern cloud-native user experiences. Built for plant managers, grid operators, and IT infrastructure directors seeking zero-downtime asset governance.
+            </p>
+            <div class="pt-2 flex flex-wrap justify-center md:justify-start gap-3 text-xs text-slate-300">
+              <span class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/10">Architecture: RR-EAM Core v4.2</span>
+              <span class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/10">Standard: ISO 55000 Asset Management</span>
+              <a href="mailto:rajapudiravi@gmail.com" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 transition">Contact: rajapudiravi@gmail.com</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Interactive User Guide -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <img src="Designer.png" onerror="this.src='https://placehold.co/80x80/0f172a/38bdf8?text=RR'" alt="RR Logo" class="w-12 h-12 object-contain rounded-xl border border-slate-200 p-1 bg-white shadow-sm" />
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-900">RR-EAM Quick Operational User Guide</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Comprehensive step-by-step instructions for daily asset &amp; maintenance operations &bull; Support: <a href="mailto:rajapudiravi@gmail.com" class="text-blue-600 font-semibold hover:underline">rajapudiravi@gmail.com</a></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">01</span>
+              <h4 class="font-bold text-slate-900">Executive Dashboard Telemetry</h4>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Monitor real-time KPIs including <strong>Total Assets</strong>, <strong>Operational Uptime %</strong>, <strong>Active Work Orders</strong>, <strong>Portfolio Valuation</strong>, and <strong>Preventive Maintenance (PM) Compliance</strong>. All metrics recalculate automatically whenever assets or work orders are modified.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">02</span>
+              <h4 class="font-bold text-slate-900">Asset Registry &amp; Lifecycle Control</h4>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Click <strong>+ Add Asset</strong> to onboard new machinery, grid equipment, servers, or mobile units. Use the search bar and category/status filters to locate assets rapidly. Use the <strong>Quick Status</strong> dropdown on any card or click <strong>Edit / Details</strong> to update health scores and maintenance dates.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">03</span>
+              <h4 class="font-bold text-slate-900">Closed-Loop Work Orders</h4>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Navigate to <strong>Work Orders &amp; PM</strong> to issue corrective or preventive maintenance tickets linked to specific assets. Marking a work order as <strong>Completed</strong> triggers RR-EAM's reliability rule: the linked asset automatically returns to <strong>Operational</strong> status and gains a <strong>+15% Health Score boost</strong> (up to 100%).
+            </p>
+          </div>
+
+          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">04</span>
+              <h4 class="font-bold text-slate-900">Data Persistence &amp; CSV Reporting</h4>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              All changes are persisted locally in your browser's storage. Click <strong>Export CSV</strong> in the top toolbar at any time to download an executive-ready spreadsheet of your live asset registry, or click <strong>Reset Demo</strong> to restore the initial baseline dataset.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER WITH CREATOR ATTRIBUTION                                       -->
+  <!-- ===================================================================== -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-white border border-blue-500/30 p-1 rounded-lg">
+          <img src="Designer.png" onerror="this.src='https://placehold.co/64x64/0f172a/38bdf8?text=RR'" alt="RR Logo" class="w-7 h-7 object-contain rounded" />
+        </div>
+        <div class="text-xs">
+          <span class="font-bold text-white">RR Enterprise Asset Management</span> &bull; © 2026 All Rights Reserved
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <img src="Ravi_99.jpg" onerror="this.src='https://placehold.co/64x64/1e3a8a/ffffff?text=RR'" alt="Ravi Kumar Rajapudi" class="w-7 h-7 rounded-full object-cover object-top ring-1 ring-sky-400" />
+        <span class="text-xs">
+          Designed &amp; Created by <button onclick="openCreatorModal()" class="text-sky-400 hover:text-sky-300 font-bold underline underline-offset-2">Ravi Kumar Rajapudi</button>
+          &bull; <a href="mailto:rajapudiravi@gmail.com" class="text-slate-300 hover:text-white transition">rajapudiravi@gmail.com</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ADD / EDIT ASSET MODAL                                       -->
+  <!-- ===================================================================== -->
+  <div id="assetModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto animate-fade-in">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 id="assetModalTitle" class="text-lg font-extrabold">Register New Enterprise Asset</h3>
+          <p class="text-xs text-slate-400">RR-EAM Asset Master Record</p>
+        </div>
+        <button onclick="closeAssetModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="assetForm" onsubmit="saveAsset(event)" class="p-6 space-y-4">
+        <input type="hidden" id="editAssetOriginalId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Asset ID *</label>
+            <input id="assetIdInput" type="text" required placeholder="e.g., RR-ROB-105" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Asset Name *</label>
+            <input id="assetNameInput" type="text" required placeholder="e.g., KUKA Titan Welding Arm #4" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Sector Category *</label>
+            <select id="assetCategoryInput" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+              <option value="Manufacturing Robotics">Manufacturing Robotics</option>
+              <option value="Power & Grid Infrastructure">Power &amp; Grid Infrastructure</option>
+              <option value="IT & Data Center Servers">IT &amp; Data Center Servers</option>
+              <option value="Field Mobility & Fleet">Field Mobility &amp; Fleet</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Facility / Location *</label>
+            <input id="assetLocationInput" type="text" required placeholder="e.g., Dearborn EV Plant - Bay 4" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Operational Status *</label>
+            <select id="assetStatusInput" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+              <option value="Operational">Operational</option>
+              <option value="Maintenance">Maintenance</option>
+              <option value="Critical/Down">Critical/Down</option>
+              <option value="Retired">Retired</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Purchase Cost (USD) *</label>
+            <input id="assetCostInput" type="number" min="0" step="100" required placeholder="125000" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Health Score (0-100%) *</label>
+            <input id="assetHealthInput" type="number" min="0" max="100" required placeholder="94" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Assigned Technician *</label>
+            <input id="assetTechInput" type="text" required placeholder="e.g., Elena Vance" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Next PM Date *</label>
+            <input id="assetNextPmInput" type="date" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Asset Visual Thumbnail</label>
+            <select id="assetImageInput" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+              <option value="Ford-Rouge-Electric-Vehicle-Center.jpg">EV Assembly Robotics</option>
+              <option value="ult-solution-mobile-banner.jpeg">High-Voltage Power Grid</option>
+              <option value="MAS_9_2_2.jpg">Enterprise Data Center</option>
+              <option value="adobestock_890027189.jpeg">Substation Field Tablet</option>
+              <option value="Dashboard-Image.jpg">Control Room Console</option>
+              <option value="EAM.jpg">Digital Twin Telemetry</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeAssetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">Save Asset Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CREATE WORK ORDER MODAL                                      -->
+  <!-- ===================================================================== -->
+  <div id="workOrderModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-auto animate-fade-in">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Schedule Maintenance Work Order</h3>
+          <p class="text-xs text-slate-400">Assign corrective or preventive maintenance tasks</p>
+        </div>
+        <button onclick="closeWorkOrderModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="workOrderForm" onsubmit="saveWorkOrder(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Target Asset *</label>
+          <select id="woAssetSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Work Order Title / Scope *</label>
+          <input id="woTitleInput" type="text" required placeholder="e.g., Servo Actuator Calibration & Thermal Inspection" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Priority Level *</label>
+            <select id="woPriorityInput" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Due Date *</label>
+            <input id="woDueDateInput" type="date" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Assigned Field Technician *</label>
+          <input id="woTechInput" type="text" required placeholder="e.g., Marcus Vance" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeWorkOrderModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">Issue Work Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CREATOR PROFILE MODAL (RAVI KUMAR RAJAPUDI)                  -->
+  <!-- ===================================================================== -->
+  <div id="creatorModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+      <div class="h-24 bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 relative">
+        <img src="Designer.png" onerror="this.src='https://placehold.co/64x64/0f172a/38bdf8?text=RR'" alt="RR Logo" class="absolute top-3 left-3 w-9 h-9 object-contain bg-white rounded-lg p-1 shadow" />
+        <button onclick="closeCreatorModal()" class="absolute top-3 right-3 p-1.5 rounded-lg bg-black/30 text-white hover:bg-black/50 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="px-6 pb-6 text-center -mt-14 relative">
+        <img src="Ravi_99.jpg" onerror="this.src='https://placehold.co/160x160/1e3a8a/ffffff?text=RR'" alt="Ravi Kumar Rajapudi" class="w-28 h-28 rounded-2xl object-cover object-top mx-auto ring-4 ring-white shadow-lg" />
+        <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">
+          Principal EAM Architect &amp; Creator
+        </div>
+        <h3 class="mt-2 text-xl font-extrabold text-slate-900">Ravi Kumar Rajapudi</h3>
+        <p class="text-xs text-slate-500 font-medium">Creator of RR Enterprise Asset Management (RR-EAM)</p>
+        <p class="mt-3 text-xs text-slate-600 leading-relaxed">
+          Passionate about building resilient, human-centric enterprise platforms that maximize industrial uptime, streamline preventive maintenance, and deliver real-time capital asset intelligence.
+        </p>
+        <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2 text-left text-xs">
+          <div class="p-2.5 rounded-xl bg-slate-50">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Platform Release</span>
+            <span class="font-bold text-slate-800">RR-EAM v4.2 Enterprise</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Direct Contact</span>
+            <a href="mailto:rajapudiravi@gmail.com" class="font-bold text-blue-600 hover:underline break-all">rajapudiravi@gmail.com</a>
+          </div>
+        </div>
+        <button onclick="closeCreatorModal()" class="mt-5 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Close Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC & STATE MANAGEMENT                       -->
+  <!-- ===================================================================== -->
+  <script>
+    // Storage Keys
+    const STORAGE_KEYS = {
+      ASSETS: 'rr_eam_assets_v1',
+      WORK_ORDERS: 'rr_eam_workorders_v1'
+    };
+
+    // Default Pre-Populated Industrial & Enterprise Assets showcasing all uploaded imagery
+    const DEFAULT_ASSETS = [
+      {
+        id: 'RR-ROB-001',
+        name: 'KUKA KR-1000 Titan Chassis Assembly Arm',
+        category: 'Manufacturing Robotics',
+        location: 'Rouge EV Center - Line A1',
+        status: 'Operational',
+        cost: 285000,
+        health: 96,
+        technician: 'David Chen',
+        nextMaintenance: '2027-01-18',
+        image: 'Ford-Rouge-Electric-Vehicle-Center.jpg'
+      },
+      {
+        id: 'RR-PWR-104',
+        name: '345kV Transmission Corridor Tower & Switchgear',
+        category: 'Power & Grid Infrastructure',
+        location: 'NorthGrid Substation Sector 7',
+        status: 'Operational',
+        cost: 640000,
+        health: 91,
+        technician: 'Sarah Jenkins',
+        nextMaintenance: '2027-02-05',
+        image: 'ult-solution-mobile-banner.jpeg'
+      },
+      {
+        id: 'RR-SRV-209',
+        name: 'IBM Power10 Enterprise Core Compute Cluster',
+        category: 'IT & Data Center Servers',
+        location: 'Atlanta Primary Data Center - Cage 3',
+        status: 'Operational',
+        cost: 420000,
+        health: 98,
+        technician: 'Priya Patel',
+        nextMaintenance: '2027-01-29',
+        image: 'MAS_9_2_2.jpg'
+      },
+      {
+        id: 'RR-FLD-312',
+        name: 'Ruggedized Substation Telemetry & SCADA Tablet Unit',
+        category: 'Field Mobility & Fleet',
+        location: 'Grid Field Ops - Mobile Unit #14',
+        status: 'Maintenance',
+        cost: 18500,
+        health: 74,
+        technician: 'Marcus Vance',
+        nextMaintenance: '2026-12-14',
+        image: 'adobestock_890027189.jpeg'
+      },
+      {
+        id: 'RR-ROB-008',
+        name: 'FANUC M-2000iA Battery Pack Lifting Cell',
+        category: 'Manufacturing Robotics',
+        location: 'Rouge EV Center - Battery Bay 2',
+        status: 'Critical/Down',
+        cost: 310000,
+        health: 52,
+        technician: 'David Chen',
+        nextMaintenance: '2026-12-10',
+        image: 'Ford-Rouge-Electric-Vehicle-Center.jpg'
+      },
+      {
+        id: 'RR-SRV-215',
+        name: 'Unified EAM & Digital Twin Analytics Console',
+        category: 'IT & Data Center Servers',
+        location: 'Central Operations Command Room',
+        status: 'Operational',
+        cost: 95000,
+        health: 95,
+        technician: 'Ravi Kumar Rajapudi',
+        nextMaintenance: '2027-03-01',
+        image: 'Dashboard-Image.jpg'
+      }
+    ];
+
+    // Default Pre-Populated Work Orders
+    const DEFAULT_WORK_ORDERS = [
+      {
+        id: 'WO-2026-881',
+        assetId: 'RR-ROB-008',
+        title: 'Hydraulic Axis Servo Seal Replacement & Recalibration',
+        priority: 'Critical',
+        technician: 'David Chen',
+        dueDate: '2026-12-10',
+        status: 'In Progress'
+      },
+      {
+        id: 'WO-2026-882',
+        assetId: 'RR-FLD-312',
+        title: 'Field SCADA Firmware v9.2 Security Patch & Battery Swap',
+        priority: 'High',
+        technician: 'Marcus Vance',
+        dueDate: '2026-12-14',
+        status: 'Open'
+      },
+      {
+        id: 'WO-2026-875',
+        assetId: 'RR-PWR-104',
+        title: 'Infrared Thermography & Insulator Integrity Audit',
+        priority: 'Medium',
+        technician: 'Sarah Jenkins',
+        dueDate: '2026-12-01',
+        status: 'Completed'
+      },
+      {
+        id: 'WO-2026-879',
+        assetId: 'RR-SRV-209',
+        title: 'Redundant PSU Load Balancing & Cooling Loop Check',
+        priority: 'Low',
+        technician: 'Priya Patel',
+        dueDate: '2026-12-22',
+        status: 'Open'
+      }
+    ];
+
+    // Application State
+    let assets = [];
+    let workOrders = [];
+
+    // Initialize Application on DOM Ready
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      refreshAllViews();
+    });
+
+    function loadState() {
+      try {
+        const savedAssets = localStorage.getItem(STORAGE_KEYS.ASSETS);
+        const savedWOs = localStorage.getItem(STORAGE_KEYS.WORK_ORDERS);
+        assets = savedAssets ? JSON.parse(savedAssets) : JSON.parse(JSON.stringify(DEFAULT_ASSETS));
+        workOrders = savedWOs ? JSON.parse(savedWOs) : JSON.parse(JSON.stringify(DEFAULT_WORK_ORDERS));
+      } catch (err) {
+        console.error('Error loading LocalStorage state:', err);
+        assets = JSON.parse(JSON.stringify(DEFAULT_ASSETS));
+        workOrders = JSON.parse(JSON.stringify(DEFAULT_WORK_ORDERS));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.ASSETS, JSON.stringify(assets));
+        localStorage.setItem(STORAGE_KEYS.WORK_ORDERS, JSON.stringify(workOrders));
+      } catch (err) {
+        console.error('Error saving to LocalStorage:', err);
+      }
+    }
+
+    function resetDemoData() {
+      assets = JSON.parse(JSON.stringify(DEFAULT_ASSETS));
+      workOrders = JSON.parse(JSON.stringify(DEFAULT_WORK_ORDERS));
+      saveState();
+      refreshAllViews();
+      showToast('Demo dataset restored to initial baseline.', 'info');
+    }
+
+    function refreshAllViews() {
+      updateNavigationBadges();
+      renderDashboard();
+      renderAssets();
+      renderWorkOrders();
+    }
+
+    // Tab Navigation Logic
+    function switchTab(tabName) {
+      const tabs = ['dashboard', 'assets', 'workorders', 'guide'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const view = document.getElementById(`view-${t}`);
+        if (t === tabName) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+          view.classList.remove('hidden');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+          view.classList.add('hidden');
+        }
+      });
+    }
+
+    function filterByCategoryFromDashboard(category) {
+      document.getElementById('assetCategoryFilter').value = category;
+      document.getElementById('assetStatusFilter').value = 'ALL';
+      document.getElementById('assetSearchInput').value = '';
+      switchTab('assets');
+      renderAssets();
+    }
+
+    function updateNavigationBadges() {
+      document.getElementById('navAssetCount').textContent = assets.length;
+      const openWOs = workOrders.filter(w => w.status !== 'Completed').length;
+      document.getElementById('navWoCount').textContent = openWOs;
+    }
+
+    // =========================================================================
+    // DASHBOARD RENDERING & LIVE KPI CALCULATIONS
+    // =========================================================================
+    function renderDashboard() {
+      const totalAssets = assets.length;
+      const operationalCount = assets.filter(a => a.status === 'Operational').length;
+      const uptimePct = totalAssets > 0 ? ((operationalCount / totalAssets) * 100).toFixed(1) : '0.0';
+
+      const activeWOs = workOrders.filter(w => w.status !== 'Completed');
+      const criticalWOs = activeWOs.filter(w => w.priority === 'Critical').length;
+      const completedWOs = workOrders.filter(w => w.status === 'Completed').length;
+      const pmCompliance = workOrders.length > 0 ? Math.round((completedWOs / workOrders.length) * 100) : 100;
+
+      const totalValue = assets.reduce((sum, a) => sum + Number(a.cost || 0), 0);
+      const avgHealth = totalAssets > 0
+        ? Math.round(assets.reduce((sum, a) => sum + Number(a.health || 0), 0) / totalAssets)
+        : 0;
+
+      // Update KPI Cards
+      document.getElementById('kpiTotalAssets').textContent = totalAssets;
+      document.getElementById('kpiAssetSub').textContent = `Across ${new Set(assets.map(a => a.category)).size} enterprise sectors`;
+
+      document.getElementById('kpiUptime').textContent = `${uptimePct}%`;
+      document.getElementById('kpiUptimeSub').textContent = `${operationalCount} of ${totalAssets} operational`;
+
+      document.getElementById('kpiActiveWOs').textContent = activeWOs.length;
+      document.getElementById('kpiCriticalWOs').textContent = `${criticalWOs} critical priority`;
+
+      document.getElementById('kpiTotalValue').textContent = formatCurrency(totalValue);
+
+      document.getElementById('kpiPmCompliance').textContent = `${pmCompliance}%`;
+      document.getElementById('kpiAvgHealth').textContent = `Avg Fleet Health: ${avgHealth}%`;
+
+      // Render Category Breakdown
+      const categories = [
+        { name: 'Manufacturing Robotics', color: 'bg-blue-600' },
+        { name: 'Power & Grid Infrastructure', color: 'bg-amber-500' },
+        { name: 'IT & Data Center Servers', color: 'bg-indigo-600' },
+        { name: 'Field Mobility & Fleet', color: 'bg-emerald-600' }
+      ];
+
+      const catContainer = document.getElementById('categoryBreakdownContainer');
+      catContainer.innerHTML = categories.map(cat => {
+        const catAssets = assets.filter(a => a.category === cat.name);
+        const count = catAssets.length;
+        const pct = totalAssets > 0 ? Math.round((count / totalAssets) * 100) : 0;
+        const val = catAssets.reduce((s, a) => s + Number(a.cost || 0), 0);
+        const avgCatHealth = count > 0 ? Math.round(catAssets.reduce((s, a) => s + Number(a.health || 0), 0) / count) : 0;
+
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+              <span class="font-bold text-slate-800">${cat.name}</span>
+              <div class="flex items-center gap-3 text-slate-600">
+                <span><strong>${count}</strong> units (${pct}%)</span>
+                <span>Health: <strong>${avgCatHealth}%</strong></span>
+                <span class="font-bold text-slate-900">${formatCurrency(val)}</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="${cat.color} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Status Breakdown
+      const statuses = [
+        { label: 'Operational', badge: 'bg-emerald-100 text-emerald-800', bar: 'bg-emerald-500' },
+        { label: 'Maintenance', badge: 'bg-amber-100 text-amber-800', bar: 'bg-amber-500' },
+        { label: 'Critical/Down', badge: 'bg-rose-100 text-rose-800', bar: 'bg-rose-500' },
+        { label: 'Retired', badge: 'bg-slate-200 text-slate-700', bar: 'bg-slate-500' }
+      ];
+
+      const statusContainer = document.getElementById('statusBreakdownContainer');
+      statusContainer.innerHTML = statuses.map(st => {
+        const count = assets.filter(a => a.status === st.label).length;
+        const pct = totalAssets > 0 ? Math.round((count / totalAssets) * 100) : 0;
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="px-2.5 py-0.5 rounded-full font-bold ${st.badge}">${st.label}</span>
+              <span class="font-bold text-slate-700">${count} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="${st.bar} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // ASSET REGISTRY RENDERING & CRUD ACTIONS
+    // =========================================================================
+    function renderAssets() {
+      const search = document.getElementById('assetSearchInput').value.trim().toLowerCase();
+      const catFilter = document.getElementById('assetCategoryFilter').value;
+      const statusFilter = document.getElementById('assetStatusFilter').value;
+
+      const filtered = assets.filter(asset => {
+        const matchesSearch =
+          asset.id.toLowerCase().includes(search) ||
+          asset.name.toLowerCase().includes(search) ||
+          asset.location.toLowerCase().includes(search) ||
+          asset.technician.toLowerCase().includes(search);
+        const matchesCat = catFilter === 'ALL' || asset.category === catFilter;
+        const matchesStatus = statusFilter === 'ALL' || asset.status === statusFilter;
+        return matchesSearch && matchesCat && matchesStatus;
+      });
+
+      const grid = document.getElementById('assetsGridContainer');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-12 text-center border border-slate-200">
+            <p class="text-base font-bold text-slate-800">No matching enterprise assets found</p>
+            <p class="text-xs text-slate-500 mt-1">Adjust your search filters or register a new asset into RR-EAM.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(asset => {
+        const statusStyles = getStatusBadgeClass(asset.status);
+        const healthColor = asset.health >= 85 ? 'bg-emerald-500' : asset.health >= 65 ? 'bg-amber-500' : 'bg-rose-500';
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between">
+            <div>
+              <!-- Asset Thumbnail & Overlay Badges -->
+              <div class="relative h-44 bg-slate-900 overflow-hidden">
+                <img src="${asset.image}" onerror="this.src='https://placehold.co/600x320/1e293b/ffffff?text=${encodeURIComponent(asset.id)}'" alt="${asset.name}" class="w-full h-full object-cover" />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/40"></div>
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-900/85 text-white border border-white/15 backdrop-blur-sm">
+                  ${asset.id}
+                </span>
+                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${statusStyles}">
+                  ${asset.status}
+                </span>
+                <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white">
+                  <span class="text-[11px] font-semibold bg-blue-600/90 px-2.5 py-0.5 rounded-md">${asset.category}</span>
+                  <span class="text-xs font-extrabold">${formatCurrency(asset.cost)}</span>
+                </div>
+              </div>
+
+              <!-- Asset Body -->
+              <div class="p-5 space-y-3.5">
+                <div>
+                  <h3 class="font-extrabold text-slate-900 text-base leading-snug line-clamp-1" title="${asset.name}">${asset.name}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span class="truncate">${asset.location}</span>
+                  </p>
+                </div>
+
+                <!-- Health Bar -->
+                <div>
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="font-semibold text-slate-600">Asset Health Index</span>
+                    <span class="font-extrabold text-slate-900">${asset.health}%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="${healthColor} h-full rounded-full transition-all duration-300" style="width: ${asset.health}%"></div>
+                  </div>
+                </div>
+
+                <!-- Metadata Grid -->
+                <div class="grid grid-cols-2 gap-2 pt-1 text-xs border-t border-slate-100">
+                  <div>
+                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Assigned Tech</span>
+                    <span class="font-semibold text-slate-800">${asset.technician}</span>
+                  </div>
+                  <div>
+                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Next PM Due</span>
+                    <span class="font-semibold text-slate-800">${asset.nextMaintenance}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer Actions -->
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+              <select aria-label="Quick Status Toggle" onchange="quickUpdateAssetStatus('${asset.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="Operational" ${asset.status === 'Operational' ? 'selected' : ''}>Set: Operational</option>
+                <option value="Maintenance" ${asset.status === 'Maintenance' ? 'selected' : ''}>Set: Maintenance</option>
+                <option value="Critical/Down" ${asset.status === 'Critical/Down' ? 'selected' : ''}>Set: Critical/Down</option>
+                <option value="Retired" ${asset.status === 'Retired' ? 'selected' : ''}>Set: Retired</option>
+              </select>
+
+              <div class="flex items-center gap-1.5">
+                <button onclick="openAssetModal('${asset.id}')" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">
+                  Edit
+                </button>
+                <button onclick="deleteAsset('${asset.id}')" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 transition" title="Delete Asset">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAssetModal(assetId = null) {
+      const modal = document.getElementById('assetModal');
+      const form = document.getElementById('assetForm');
+      form.reset();
+
+      if (assetId) {
+        const asset = assets.find(a => a.id === assetId);
+        if (!asset) return;
+        document.getElementById('assetModalTitle').textContent = `Edit Asset: ${asset.id}`;
+        document.getElementById('editAssetOriginalId').value = asset.id;
+        document.getElementById('assetIdInput').value = asset.id;
+        document.getElementById('assetNameInput').value = asset.name;
+        document.getElementById('assetCategoryInput').value = asset.category;
+        document.getElementById('assetLocationInput').value = asset.location;
+        document.getElementById('assetStatusInput').value = asset.status;
+        document.getElementById('assetCostInput').value = asset.cost;
+        document.getElementById('assetHealthInput').value = asset.health;
+        document.getElementById('assetTechInput').value = asset.technician;
+        document.getElementById('assetNextPmInput').value = asset.nextMaintenance;
+        document.getElementById('assetImageInput').value = asset.image;
+      } else {
+        document.getElementById('assetModalTitle').textContent = 'Register New Enterprise Asset';
+        document.getElementById('editAssetOriginalId').value = '';
+        document.getElementById('assetIdInput').value = `RR-AST-${Math.floor(400 + Math.random() * 599)}`;
+        document.getElementById('assetHealthInput').value = 100;
+        document.getElementById('assetNextPmInput').value = '2027-02-15';
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeAssetModal() {
+      document.getElementById('assetModal').classList.add('hidden');
+    }
+
+    function saveAsset(event) {
+      event.preventDefault();
+      const originalId = document.getElementById('editAssetOriginalId').value;
+      const newAsset = {
+        id: document.getElementById('assetIdInput').value.trim(),
+        name: document.getElementById('assetNameInput').value.trim(),
+        category: document.getElementById('assetCategoryInput').value,
+        location: document.getElementById('assetLocationInput').value.trim(),
+        status: document.getElementById('assetStatusInput').value,
+        cost: Number(document.getElementById('assetCostInput').value),
+        health: Math.min(100, Math.max(0, Number(document.getElementById('assetHealthInput').value))),
+        technician: document.getElementById('assetTechInput').value.trim(),
+        nextMaintenance: document.getElementById('assetNextPmInput').value,
+        image: document.getElementById('assetImageInput').value
+      };
+
+      if (originalId) {
+        const index = assets.findIndex(a => a.id === originalId);
+        if (index !== -1) {
+          assets[index] = newAsset;
+          // Update linked work orders if Asset ID changed
+          if (originalId !== newAsset.id) {
+            workOrders.forEach(w => {
+              if (w.assetId === originalId) w.assetId = newAsset.id;
+            });
+          }
+          showToast(`Updated asset ${newAsset.id} successfully.`, 'success');
+        }
+      } else {
+        if (assets.some(a => a.id.toLowerCase() === newAsset.id.toLowerCase())) {
+          showToast(`Asset ID "${newAsset.id}" already exists. Choose a unique ID.`, 'error');
+          return;
+        }
+        assets.unshift(newAsset);
+        showToast(`Registered new asset ${newAsset.id}.`, 'success');
+      }
+
+      saveState();
+      closeAssetModal();
+      refreshAllViews();
+    }
+
+    function quickUpdateAssetStatus(assetId, newStatus) {
+      const asset = assets.find(a => a.id === assetId);
+      if (!asset) return;
+      asset.status = newStatus;
+      if (newStatus === 'Operational' && asset.health < 80) {
+        asset.health = 90;
+      }
+      saveState();
+      refreshAllViews();
+      showToast(`${asset.id} status set to ${newStatus}.`, 'info');
+    }
+
+    function deleteAsset(assetId) {
+      assets = assets.filter(a => a.id !== assetId);
+      workOrders = workOrders.filter(w => w.assetId !== assetId);
+      saveState();
+      refreshAllViews();
+      showToast(`Removed asset ${assetId} and linked work orders.`, 'info');
+    }
+
+    // =========================================================================
+    // WORK ORDERS RENDERING & CLOSED-LOOP RELIABILITY LOGIC
+    // =========================================================================
+    function renderWorkOrders() {
+      const statusFilter = document.getElementById('woStatusFilter').value;
+      const filtered = workOrders.filter(wo => statusFilter === 'ALL' || wo.status === statusFilter);
+      const tbody = document.getElementById('workOrdersTableBody');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-10 text-center text-slate-500 text-sm">No work orders match the selected filter.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(wo => {
+        const linkedAsset = assets.find(a => a.id === wo.assetId);
+        const assetLabel = linkedAsset ? `${linkedAsset.id} — ${linkedAsset.name}` : wo.assetId;
+        const priorityBadge = getPriorityBadgeClass(wo.priority);
+        const woStatusBadge = wo.status === 'Completed'
+          ? 'bg-emerald-100 text-emerald-800'
+          : wo.status === 'In Progress'
+          ? 'bg-blue-100 text-blue-800'
+          : 'bg-amber-100 text-amber-800';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4 font-extrabold text-slate-900 whitespace-nowrap">${wo.id}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-slate-800 text-xs max-w-xs truncate" title="${assetLabel}">${assetLabel}</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-700 font-medium max-w-xs">${wo.title}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${priorityBadge}">${wo.priority}</span>
+            </td>
+            <td class="py-3.5 px-4 text-xs font-semibold text-slate-700 whitespace-nowrap">${wo.technician}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${wo.dueDate}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${woStatusBadge}">${wo.status}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              ${wo.status !== 'Completed' ? `
+                <button onclick="completeWorkOrder('${wo.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                  Complete WO
+                </button>
+              ` : `
+                <span class="text-xs font-semibold text-emerald-600 inline-flex items-center gap-1">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                  Verified
+                </span>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openWorkOrderModal() {
+      const select = document.getElementById('woAssetSelect');
+      if (assets.length === 0) {
+        showToast('Register at least one asset before creating a work order.', 'error');
+        return;
+      }
+      select.innerHTML = assets.map(a => `<option value="${a.id}">${a.id} — ${a.name} (${a.status})</option>`).join('');
+      document.getElementById('workOrderForm').reset();
+      document.getElementById('woDueDateInput').value = '2026-12-20';
+      document.getElementById('workOrderModal').classList.remove('hidden');
+    }
+
+    function closeWorkOrderModal() {
+      document.getElementById('workOrderModal').classList.add('hidden');
+    }
+
+    function saveWorkOrder(event) {
+      event.preventDefault();
+      const assetId = document.getElementById('woAssetSelect').value;
+      const priority = document.getElementById('woPriorityInput').value;
+      const newWO = {
+        id: `WO-2026-${Math.floor(890 + Math.random() * 109)}`,
+        assetId,
+        title: document.getElementById('woTitleInput').value.trim(),
+        priority,
+        technician: document.getElementById('woTechInput').value.trim(),
+        dueDate: document.getElementById('woDueDateInput').value,
+        status: 'Open'
+      };
+
+      workOrders.unshift(newWO);
+
+      // If Critical priority WO is issued, reflect Maintenance status on Operational assets
+      const targetAsset = assets.find(a => a.id === assetId);
+      if (targetAsset && priority === 'Critical' && targetAsset.status === 'Operational') {
+        targetAsset.status = 'Maintenance';
+      }
+
+      saveState();
+      closeWorkOrderModal();
+      refreshAllViews();
+      showToast(`Work Order ${newWO.id} issued for ${assetId}.`, 'success');
+    }
+
+    function completeWorkOrder(woId) {
+      const wo = workOrders.find(w => w.id === woId);
+      if (!wo) return;
+      wo.status = 'Completed';
+
+      // Closed-Loop Reliability Automation: Restore asset to Operational & boost Health Score
+      const linkedAsset = assets.find(a => a.id === wo.assetId);
+      if (linkedAsset) {
+        linkedAsset.status = 'Operational';
+        linkedAsset.health = Math.min(100, Number(linkedAsset.health || 75) + 15);
+      }
+
+      saveState();
+      refreshAllViews();
+      showToast(`WO ${wo.id} completed! ${wo.assetId} restored to Operational (Health: ${linkedAsset ? linkedAsset.health + '%' : 'Updated'}).`, 'success');
+    }
+
+    // =========================================================================
+    // CSV EXPORT UTILITY
+    // =========================================================================
+    function exportAssetsCSV() {
+      if (assets.length === 0) {
+        showToast('No assets available to export.', 'error');
+        return;
+      }
+      const headers = ['Asset ID', 'Asset Name', 'Category', 'Location', 'Status', 'Purchase Cost (USD)', 'Health Score (%)', 'Assigned Technician', 'Next PM Date'];
+      const rows = assets.map(a => [
+        `"${a.id}"`,
+        `"${a.name.replace(/"/g, '""')}"`,
+        `"${a.category}"`,
+        `"${a.location.replace(/"/g, '""')}"`,
+        `"${a.status}"`,
+        a.cost,
+        a.health,
+        `"${a.technician.replace(/"/g, '""')}"`,
+        `"${a.nextMaintenance}"`
+      ].join(','));
+
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `RR_Enterprise_Asset_Report_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Exported RR Enterprise Asset Report (CSV).', 'success');
+    }
+
+    // =========================================================================
+    // CREATOR MODAL & UI HELPERS
+    // =========================================================================
+    function openCreatorModal() {
+      document.getElementById('creatorModal').classList.remove('hidden');
+    }
+
+    function closeCreatorModal() {
+      document.getElementById('creatorModal').classList.add('hidden');
+    }
+
+    function formatCurrency(num) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+      }).format(num || 0);
+    }
+
+    function getStatusBadgeClass(status) {
+      switch (status) {
+        case 'Operational': return 'bg-emerald-500 text-white';
+        case 'Maintenance': return 'bg-amber-500 text-slate-950';
+        case 'Critical/Down': return 'bg-rose-600 text-white';
+        default: return 'bg-slate-600 text-white';
+      }
+    }
+
+    function getPriorityBadgeClass(priority) {
+      switch (priority) {
+        case 'Critical': return 'bg-rose-100 text-rose-800';
+        case 'High': return 'bg-amber-100 text-amber-800';
+        case 'Medium': return 'bg-blue-100 text-blue-800';
+        default: return 'bg-slate-100 text-slate-700';
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bg = type === 'success' ? 'bg-emerald-900 border-emerald-500' : type === 'error' ? 'bg-rose-900 border-rose-500' : 'bg-slate-900 border-blue-500';
+      toast.className = `${bg} text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border-l-4 flex items-center gap-2.5 animate-fade-in pointer-events-auto max-w-sm`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
